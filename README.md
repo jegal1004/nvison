@@ -1,0 +1,96 @@
+# 새비젼교회 로고 (Saebijeon Church Logo)
+
+1안으로 확정된 새비젼교회 로고를 **이미지 파일**과 **벡터 코드(SVG)** 두 형태로 함께 보관하는 저장소입니다.
+웹·주보·현수막·앱 아이콘 어디에 쓰더라도 같은 모양이 나오도록, 한글 「새비젼교회」까지 글자가 아닌 도형(패스)으로 들어 있습니다.
+
+![새비젼교회 로고](images/새비젼교회_로고_투명.png)
+
+## 폴더 구성
+
+```
+nvison/
+├── images/                      # 이미지 파일 (PNG)
+│   ├── 새비젼교회_로고_원본.png     # 1안 원본, 흰 배경, 1254×1254
+│   ├── 새비젼교회_로고_투명.png     # 배경 투명, 1254×1254
+│   ├── 새비젼교회_심볼_투명.png     # 십자가+비둘기만 자른 정사각형, 투명, 720×720
+│   └── 새비젼교회_파비콘_512.png    # 심볼 512×512 (파비콘·앱 아이콘용)
+├── code/                        # 코드·벡터
+│   ├── logo.svg                 # 전체 로고 벡터 (viewBox 0 0 1254 1254)
+│   ├── logo-white.svg           # 어두운 배경용 (십자가·글자 흰색, 빛살은 골드)
+│   ├── logo.html                # 브라우저 미리보기 + 복사해 쓰는 사용 예시
+│   └── logo.css                 # 크기·반응형·다크 모드·인쇄 스타일
+└── README.md
+```
+
+## 컬러
+
+| 이름 | 코드 | 쓰임 |
+|---|---|---|
+| 네이비 Navy | `#0B2D5C` | 십자가, 비둘기, 「새비젼교회」 글자 |
+| 골드 Gold | `#F1B25A` | 빛살 바깥쪽 |
+| 크림 Cream | `#FDF5EA` | 빛살 안쪽(중심부) |
+| 화이트 White | `#FFFFFF` | 배경, 다크 배경용 로고의 글자 |
+
+빛살은 **크림 → 골드**로 번지는 그라데이션입니다. 갈래마다 안쪽이 옅고 바깥끝이 진하도록 `logo.svg` 안에 갈래별 선형 그라데이션(`sbjRay1`~`sbjRay11`)으로 들어 있습니다.
+
+## 사용 방법
+
+### 1) 웹 — 이미지로 넣기 (가장 간단)
+
+```html
+<img src="code/logo.svg" alt="새비젼교회" style="width:200px;height:auto">
+```
+
+### 2) 웹 — 다크 모드 자동 전환
+
+```html
+<picture>
+  <source srcset="code/logo-white.svg" media="(prefers-color-scheme: dark)">
+  <img src="code/logo.svg" alt="새비젼교회" width="200" height="200">
+</picture>
+```
+
+### 3) 웹 — 스타일시트 클래스
+
+```html
+<link rel="stylesheet" href="code/logo.css">
+<img class="sbj-logo sbj-logo--md" src="code/logo.svg" alt="새비젼교회">
+```
+
+| 클래스 | 결과 폭 |
+|---|---|
+| `.sbj-logo--xs` | 40px |
+| `.sbj-logo--sm` | 80px |
+| `.sbj-logo--md` | 160px |
+| `.sbj-logo--lg` | 320px |
+| `.sbj-logo--responsive` | 화면 폭에 따라 96~320px |
+| `.sbj-header`, `.sbj-header__logo` | 주보·웹 헤더용 |
+
+### 4) HTML 안에 직접 붙여넣기
+
+`code/logo.svg`를 열어 `<svg …>`부터 `</svg>`까지 통째로 복사해 넣으면 됩니다.
+파일을 따로 올릴 수 없는 주보 템플릿·뉴스레터에 유용합니다.
+같은 페이지에 두 번 이상 넣을 때는 그라데이션 `id`(`sbjRay1`~`sbjRay11`)가 겹치므로 `<img>` 방식을 권합니다. `logo.svg`와 `logo-white.svg`도 같은 `id`를 쓰므로 한 페이지에 동시에 인라인으로 넣지 마세요.
+
+### 5) 파비콘 · 앱 아이콘
+
+```html
+<link rel="icon" href="images/새비젼교회_파비콘_512.png" sizes="512x512" type="image/png">
+<link rel="apple-touch-icon" href="images/새비젼교회_파비콘_512.png">
+```
+
+### 6) 주보 · 한글 문서 · 인쇄
+
+- 이미지: `images/새비젼교회_로고_투명.png` (배경 투명, 1254×1254)
+- 벡터: `code/logo.svg` — 한글 「새비젼교회」가 도형이라 폰트가 없는 컴퓨터·인쇄소에서도 똑같이 보입니다.
+
+## 미리보기
+
+`code/logo.html`을 브라우저로 열면 라이트/다크 배경, 크기별, 주보 헤더 예시와 복사용 코드를 한 번에 볼 수 있습니다.
+(같은 폴더의 `logo.svg`, `logo-white.svg`, `logo.css`를 참조합니다.)
+
+## 제작·검증 메모
+
+- 원본 PNG(1254×1254)를 3개 레이어(빛살 / 십자가+비둘기 / 글자)로 나눠 벡터 추적하고, 빛살은 갈래별 그라데이션으로 재구성했습니다.
+- 원본과의 픽셀 비교: 평균 색차 **0.66/255**, 어두운 마크(십자가·비둘기·글자) 형태 일치도 **97.9%**, 빛살 경계 오차 1px 이내.
+- SVG는 `viewBox="0 0 1254 1254"` 기준이며 `rays` / `mark` / `wordmark` 그룹으로 나뉘어 있어 필요하면 그룹 단위로 고칠 수 있습니다.

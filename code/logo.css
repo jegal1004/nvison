@@ -1,0 +1,103 @@
+/* =========================================================
+   새비젼교회 로고 스타일시트  ·  logo.css
+   logo.svg / logo-white.svg 와 함께 사용합니다.
+   ========================================================= */
+
+:root {
+  --sbj-navy: #0B2D5C;   /* 십자가·비둘기·글자 */
+  --sbj-gold: #F1B25A;   /* 빛살 바깥쪽 */
+  --sbj-cream: #FDF5EA;  /* 빛살 안쪽 */
+  --sbj-logo-width: 240px;
+}
+
+/* ---------- 기본 ---------- */
+.sbj-logo {
+  display: block;
+  width: var(--sbj-logo-width);
+  height: auto;
+  max-width: 100%;
+}
+/* <picture>로 감쌀 때(다크 모드 자동 전환) */
+.sbj-logo picture,
+.sbj-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- 크기 유틸 ---------- */
+.sbj-logo--xs { --sbj-logo-width: 40px; }   /* 목록·푸터 */
+.sbj-logo--sm { --sbj-logo-width: 80px; }   /* 모바일 헤더 */
+.sbj-logo--md { --sbj-logo-width: 160px; }  /* 주보 표지 */
+.sbj-logo--lg { --sbj-logo-width: 320px; }  /* 현수막·안내판 */
+.sbj-logo--full { --sbj-logo-width: 100%; }
+
+/* 심볼(십자가+비둘기)만 쓸 때 */
+.sbj-logo--mark { --sbj-logo-width: 48px; }
+
+/* ---------- 반응형 ---------- */
+.sbj-logo--responsive {
+  --sbj-logo-width: clamp(96px, 24vw, 320px);
+}
+@media (max-width: 480px) {
+  .sbj-logo { max-width: 80vw; }
+}
+
+/* ---------- 밝은 배경 ---------- */
+.sbj-logo-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 3vw, 32px);
+  background: #FFFFFF;
+}
+
+/* ---------- 어두운 배경 ---------- */
+/* 1) 흰 판 위에 올리기 (원본 네이비 로고 그대로) */
+.sbj-logo-plate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(10px, 2.5vw, 24px);
+  border-radius: clamp(12px, 2vw, 20px);
+  background: #FFFFFF;
+}
+/* 2) 로고 자체를 밝게 (logo-white.svg 사용 권장) */
+.sbj-logo-area--dark {
+  background: var(--sbj-navy);
+}
+
+/* 다크 모드에서 흰 판이 눈부시지 않게 살짝 톤다운 */
+@media (prefers-color-scheme: dark) {
+  .sbj-logo-plate { background: #F7F8FA; }
+  .sbj-logo-area { background: #10151C; }
+}
+
+/* ---------- 주보·웹 헤더 예시 ---------- */
+.sbj-header {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2.4vw, 24px);
+  padding: clamp(12px, 2.4vw, 20px) clamp(16px, 3vw, 28px);
+  border-bottom: 2px solid var(--sbj-gold);
+  background: #FFFFFF;
+}
+.sbj-header__logo { --sbj-logo-width: clamp(56px, 9vw, 96px); }
+.sbj-header__title {
+  margin: 0;
+  font-size: clamp(1rem, 2.4vw, 1.375rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--sbj-navy);
+}
+.sbj-header__sub {
+  margin: 2px 0 0;
+  font-size: clamp(0.75rem, 1.6vw, 0.875rem);
+  color: #5A6B7F;
+}
+
+/* ---------- 인쇄 ---------- */
+@media print {
+  .sbj-logo { width: 45mm; }
+  .sbj-header { border-bottom-color: var(--sbj-gold); }
+}

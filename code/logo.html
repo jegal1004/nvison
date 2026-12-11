@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>새비젼교회 로고 · 미리보기 &amp; 사용 코드</title>
+<link rel="stylesheet" href="logo.css">
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    color: #1B2430;
+    background: #F4F6F9;
+    line-height: 1.65;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 32px 20px 72px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  h2 { font-size: 1.05rem; margin: 40px 0 12px; }
+  p.lead { margin: 0 0 24px; color: #5A6B7F; font-size: .9rem; }
+  .card {
+    background: #fff;
+    border: 1px solid #E3E8EF;
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: center;
+    justify-content: center;
+  }
+  .card--dark { background: #0B2D5C; border-color: #0B2D5C; }
+  .card--row { flex-direction: row; gap: 32px; }
+  .label {
+    font-size: .72rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #8695A8;
+    margin: 0 0 6px;
+  }
+  .card--dark .label { color: #9FB2CC; }
+  .stack { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .sizes { display: flex; align-items: flex-end; gap: 28px; flex-wrap: wrap; justify-content: center; }
+  .size-item { text-align: center; }
+  .size-item span { display: block; margin-top: 8px; font-size: .72rem; color: #8695A8; }
+  .swatches { display: flex; gap: 16px; flex-wrap: wrap; }
+  .swatch { width: 132px; border-radius: 12px; overflow: hidden; border: 1px solid #E3E8EF; background: #fff; }
+  .swatch i { display: block; height: 64px; }
+  .swatch b { display: block; font-size: .78rem; padding: 8px 10px 0; }
+  .swatch code { display: block; font-size: .74rem; padding: 0 10px 10px; color: #5A6B7F; }
+  pre {
+    margin: 0;
+    padding: 18px;
+    background: #10151C;
+    color: #E6EDF3;
+    border-radius: 12px;
+    overflow-x: auto;
+    font-size: .8rem;
+    line-height: 1.6;
+  }
+  pre .c { color: #7D8FA4; }
+  table { width: 100%; border-collapse: collapse; font-size: .86rem; background: #fff; border-radius: 12px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #EDF1F6; }
+  th { background: #F7F9FC; font-weight: 600; color: #3B4A5C; }
+  td code { background: #F1F4F8; padding: 1px 6px; border-radius: 5px; font-size: .82rem; }
+  .note { font-size: .84rem; color: #5A6B7F; }
+  .header-demo { border-radius: 14px; overflow: hidden; border: 1px solid #E3E8EF; }
+  .demo-auto {
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 12px; padding: 24px;
+    border: 1px solid #E3E8EF; border-radius: 16px; background: #fff;
+  }
+  @media (prefers-color-scheme: dark) {
+    .demo-auto { background: #0B2D5C; border-color: #0B2D5C; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>새비젼교회 로고</h1>
+  <p class="lead">1안 로고의 벡터(SVG) 변환 결과와 사용 예시입니다. 아래 모든 로고는 <code>logo.svg</code> 파일 하나로 그려집니다.</p>
+
+  <h2>1. 기본 (라이트 배경)</h2>
+  <div class="card">
+    <img class="sbj-logo sbj-logo--md" src="logo.svg" alt="새비젼교회 로고">
+  </div>
+
+  <h2>2. 라이트 · 다크 배경 비교</h2>
+  <div class="card card--dark card--row">
+    <div class="stack">
+      <p class="label">다크 배경 · 흰 판 위</p>
+      <div class="sbj-logo-plate">
+        <img class="sbj-logo sbj-logo--sm" src="logo.svg" alt="새비젼교회 로고 (흰 판)">
+      </div>
+    </div>
+    <div class="stack">
+      <p class="label">다크 배경 · 밝은 로고</p>
+      <img class="sbj-logo sbj-logo--sm" src="logo-white.svg" alt="새비젼교회 로고 (다크 배경용)">
+    </div>
+    <div class="stack" style="background:#fff;padding:16px 20px;border-radius:14px">
+      <p class="label">라이트 배경</p>
+      <img class="sbj-logo sbj-logo--sm" src="logo.svg" alt="새비젼교회 로고 (라이트 배경)">
+    </div>
+  </div>
+  <p class="note" style="margin-top:10px">
+    어두운 배경에서는 <code>logo-white.svg</code>(십자가·글자 흰색, 빛살은 골드)를 쓰거나 흰 판 위에 원본을 올립니다.
+    아래처럼 <code>&lt;picture&gt;</code>로 감추면 방문자의 다크 모드 설정에 따라 자동으로 바뀝니다.
+  </p>
+
+  <div class="demo-auto">
+    <picture>
+      <source srcset="logo-white.svg" media="(prefers-color-scheme: dark)">
+      <img class="sbj-logo sbj-logo--sm" src="logo.svg" alt="새비젼교회 로고 (다크 모드 자동 전환)">
+    </picture>
+  </div>
+  <p class="note" style="margin-top:8px">↑ 기기·브라우저가 다크 모드이면 이 칸이 네이비 바탕에 흰 로고로 바뀝니다.</p>
+
+  <h2>3. 크기</h2>
+  <div class="card">
+    <div class="sizes">
+      <div class="size-item"><img class="sbj-logo sbj-logo--lg" src="logo.svg" alt=""><span>320px</span></div>
+      <div class="size-item"><img class="sbj-logo sbj-logo--md" src="logo.svg" alt=""><span>160px</span></div>
+      <div class="size-item"><img class="sbj-logo sbj-logo--sm" src="logo.svg" alt=""><span>80px</span></div>
+      <div class="size-item"><img class="sbj-logo sbj-logo--xs" src="logo.svg" alt=""><span>40px</span></div>
+    </div>
+  </div>
+
+  <h2>4. 주보 · 웹 헤더 예시</h2>
+  <div class="header-demo">
+    <header class="sbj-header">
+      <img class="sbj-logo sbj-header__logo" src="logo.svg" alt="새비젼교회">
+      <div>
+        <p class="sbj-header__title">새비젼교회</p>
+        <p class="sbj-header__sub">주일예배 · 오전 11시</p>
+      </div>
+    </header>
+  </div>
+
+  <h2>5. 컬러</h2>
+  <div class="card" style="justify-content:flex-start">
+    <div class="swatches">
+      <div class="swatch"><i style="background:#0B2D5C"></i><b>네이비</b><code>#0B2D5C</code></div>
+      <div class="swatch"><i style="background:#F1B25A"></i><b>골드</b><code>#F1B25A</code></div>
+      <div class="swatch"><i style="background:#FDF5EA"></i><b>크림</b><code>#FDF5EA</code></div>
+      <div class="swatch"><i style="background:#FFFFFF;border-bottom:1px solid #E3E8EF"></i><b>화이트</b><code>#FFFFFF</code></div>
+    </div>
+  </div>
+  <p class="note" style="margin-top:10px">빛살은 크림(#FDF5EA)에서 골드(#F1B25A)로 번지는 그라데이션입니다. <code>logo.svg</code> 안에 갈래별로 들어 있습니다.</p>
+
+  <h2>6. 사용 코드</h2>
+
+  <p class="label">① 이미지로 넣기 (가장 간단)</p>
+  <pre>&lt;img src="logo.svg" alt="새비젼교회" style="width:200px;height:auto"&gt;</pre>
+
+  <p class="label" style="margin-top:18px">② 다크 모드 자동 전환</p>
+  <pre>&lt;picture&gt;
+  &lt;source srcset="logo-white.svg" media="(prefers-color-scheme: dark)"&gt;
+  &lt;img src="logo.svg" alt="새비젼교회" width="200" height="200"&gt;
+&lt;/picture&gt;</pre>
+
+  <p class="label" style="margin-top:18px">③ 스타일시트 클래스 (logo.css)</p>
+  <pre>&lt;link rel="stylesheet" href="logo.css"&gt;
+&lt;img class="sbj-logo sbj-logo--md" src="logo.svg" alt="새비젼교회"&gt;
+&lt;img class="sbj-logo sbj-logo--responsive" src="logo.svg" alt="새비젼교회"&gt;   <span class="c">&lt;!-- 화면 폭에 따라 96~320px --&gt;</span></pre>
+
+  <p class="label" style="margin-top:18px">④ HTML 안에 직접 붙여넣기 (외부 파일 없이)</p>
+  <pre>&lt;!-- logo.svg 파일을 열어 &lt;svg ...&gt; 부터 &lt;/svg&gt; 까지 통째로 복사해 붙여넣습니다 --&gt;
+&lt;svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" width="200" height="200"&gt;
+  ...
+&lt;/svg&gt;</pre>
+  <p class="note">같은 페이지에 두 번 이상 넣을 때는 그라데이션 <code>id</code>가 겹치므로 <code>&lt;img&gt;</code> 쪽이 안전합니다.</p>
+
+  <p class="label" style="margin-top:18px">⑤ 파비콘 · 앱 아이콘</p>
+  <pre>&lt;link rel="icon" href="images/새비젼교회_파비콘_512.png" sizes="512x512" type="image/png"&gt;
+&lt;link rel="apple-touch-icon" href="images/새비젼교회_파비콘_512.png"&gt;</pre>
+
+  <p class="label" style="margin-top:18px">⑥ 주보·문서(한글/오피스)</p>
+  <pre>이미지 사용: images/새비젼교회_로고_투명.png  (배경 투명, 1254×1254)
+벡터 삽입 : code/logo.svg  (한글 '새비젼교회'가 글자가 아닌 도형이라 폰트가 없어도 똑같이 보입니다)</pre>
+
+  <h2>7. 파일</h2>
+  <table>
+    <tr><th>파일</th><th>설명</th></tr>
+    <tr><td><code>images/새비젼교회_로고_원본.png</code></td><td>1안 원본 (1254×1254, 흰 배경)</td></tr>
+    <tr><td><code>images/새비젼교회_로고_투명.png</code></td><td>배경 투명 PNG (1254×1254)</td></tr>
+    <tr><td><code>images/새비젼교회_심볼_투명.png</code></td><td>십자가+비둘기만 잘라낸 정사각형 (720×720)</td></tr>
+    <tr><td><code>images/새비젼교회_파비콘_512.png</code></td><td>심볼 512×512 (파비콘·앱 아이콘용)</td></tr>
+    <tr><td><code>code/logo.svg</code></td><td>전체 로고 벡터 (viewBox 0 0 1254 1254)</td></tr>
+    <tr><td><code>code/logo-white.svg</code></td><td>어두운 배경용 (글자·십자가 흰색)</td></tr>
+    <tr><td><code>code/logo.css</code></td><td>크기·반응형·다크 모드·인쇄 스타일</td></tr>
+  </table>
+
+</div>
+</body>
+</html>
