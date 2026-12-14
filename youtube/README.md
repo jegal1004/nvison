@@ -15,6 +15,8 @@ Figma·Canva·일러스트레이터에서 직접 고칠 수 있는 **SVG 원본*
 | `screenshots/` | 편집기 화면 캡처(PC·모바일)와 테마별 시안 |
 | `make_svg.py` | SVG 원본 생성 스크립트 (테마·문구 변경 가능) |
 | `make_assets.py` | Pillow로 같은 디자인의 PNG를 만드는 기존 스크립트 |
+| `editor.template.html` | 편집기 원본(로고 자리 `__LOGO_B64__`) — UI·로직 수정은 이 파일에서 |
+| `assets/logo_symbol.png` | 편집기에 내장되는 투명 로고 심볼 (502×640) |
 | `build_editor.py` | `editor.template.html` + 로고 PNG → `editor.html` 빌드 |
 | `verify_editor.py` | Chromium 자동 검증 44항목 + 캡처 스크립트 |
 
