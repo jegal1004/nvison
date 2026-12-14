@@ -742,7 +742,7 @@
     var head = textBlock(ctx, txt.church, 520 * k, sizes.head * k, 500, 5 * k, 1.2);
 
     var dateText = txt.date + (txt.speaker ? "  ·  " + txt.speaker : "");
-    var date = dateText.trim() ? textBlock(ctx, dateText, 900 * k, sizes.date * k, 400, 2 * k, 1.2) : null;
+    var date = dateText.trim() ? textBlock(ctx, dateText, 800 * k, sizes.date * k, 400, 2 * k, 1.2) : null;
 
     return { k:k, kicker:kicker, passage:passage, head:head, date:date,
              kickerSize:sizes.kicker * k, titleBase:sizes.title * k };

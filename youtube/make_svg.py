@@ -400,7 +400,7 @@ def build_thumb(title="은혜의 빛 가운데 걸어가라", passage="요한복
     title_top = max(y, 246)
 
     date_text = date + ("  ·  " + speaker if speaker.strip() else "")
-    dblk = block(date_text, 900, 28, "Regular", 2, 1.2) if date_text.strip() else None
+    dblk = block(date_text, 800, 28, "Regular", 2, 1.2) if date_text.strip() else None
     date_bottom = H - 72
     date_top = date_bottom - (dblk.h if dblk else 0)
 
