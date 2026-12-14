@@ -1,0 +1,1121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#082854">
+<title>새비젼교회 유튜브 이미지 에디터</title>
+<style>
+  :root{
+    --navy:#082854; --navy-deep:#0b1f3d; --gold:#c69c56; --gold-deep:#a67e3e;
+    --ink:#131a26; --muted:#6b7280; --line:#e2ddd0; --bg:#f4f1ea; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans KR","Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-text-size-adjust:100%; line-height:1.45;
+  }
+  .app{max-width:1340px; margin:0 auto; padding:20px clamp(12px,3vw,28px) 110px}
+  @media (min-width:980px){ .app{padding-bottom:32px} }
+
+  /* ---------- 머리글 ---------- */
+  .top{display:flex; flex-direction:column; gap:6px; margin-bottom:16px}
+  .eyebrow{display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:700; color:var(--navy); letter-spacing:.02em}
+  .eyebrow i{width:16px; height:16px; border-radius:50%; background:radial-gradient(circle at 40% 35%, #f0b870 0%, #f0b870 35%, var(--navy) 36%, var(--navy) 100%); display:inline-block}
+  h1{margin:0; font-size:clamp(20px,4.6vw,26px); font-weight:800; letter-spacing:-.01em; color:#0d1a2e}
+  .lede{margin:0; font-size:13.5px; color:#5a6272; max-width:74ch}
+
+  /* ---------- 탭 ---------- */
+  .tabs{display:flex; gap:6px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:6px; margin:14px 0 16px; max-width:620px}
+  .tabs button{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:1px;
+    border:0; background:transparent; border-radius:10px; padding:9px 8px; cursor:pointer;
+    font-family:inherit; font-size:14.5px; font-weight:700; line-height:1.25; color:#4b5563; transition:background .16s, color .16s;
+  }
+  .tabs button small{font-family:inherit; font-size:11px; font-weight:500; line-height:1.2; color:#9aa1ae; letter-spacing:.02em}
+  .tabs button[aria-selected="true"]{background:linear-gradient(180deg,#0e3366,#082854); color:#fff; box-shadow:0 4px 14px rgba(8,40,84,.22)}
+  .tabs button[aria-selected="true"] small{color:#c8d6ea}
+
+  /* ---------- 배치 ---------- */
+  main{display:grid; grid-template-columns:minmax(0,1fr); gap:16px}
+  @media (min-width:980px){
+    main{grid-template-columns:minmax(0,1fr) 376px; align-items:start; gap:22px}
+    .panel-col{position:sticky; top:18px}
+  }
+  .stage-col{min-width:0; display:flex; flex-direction:column; gap:16px}
+
+  /* ---------- 미리보기 ---------- */
+  .stage{display:none}
+  .stage.on{display:block}
+  .canvas-wrap{
+    position:relative; width:100%; overflow:hidden; border-radius:14px; background:#0b1220;
+    box-shadow:0 10px 30px rgba(15,26,45,.16), 0 1px 0 rgba(255,255,255,.6) inset;
+    line-height:0;
+  }
+  .canvas-wrap canvas{display:block; width:100%; height:auto}
+  .stage-note{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; font-size:12.5px; color:#65707f}
+  .chip{display:inline-flex; align-items:center; gap:5px; background:#fff; border:1px solid var(--line); color:#33404f; font-weight:700; font-size:11.5px; padding:3px 9px; border-radius:999px; white-space:nowrap}
+  .chip b{color:var(--navy)}
+  .stage-actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px}
+  .stage-actions .btn{width:auto; flex:1 1 240px}
+  @media (max-width:979px){ .stage-actions{display:none} }
+
+  /* ---------- 컨트롤 ---------- */
+  .panel{display:none; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px}
+  .panel.on{display:block}
+  .panel-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:12px}
+  .panel-head h2{margin:0; font-size:15px; font-weight:800; color:#0d1a2e}
+  .panel-head span{font-size:11.5px; color:#98a0ad}
+  .field{margin-bottom:14px}
+  .field > label, .field > .label{display:block; font-size:12.5px; font-weight:700; color:#3c4553; margin-bottom:6px}
+  .hint{font-size:11.5px; color:#98a0ad; font-weight:500; margin-top:5px}
+  input[type="text"], textarea{
+    width:100%; padding:11px 12px; font-family:inherit; font-size:16px; font-weight:500; line-height:1.45; color:#111827;
+    border:1px solid #dcd7c9; border-radius:11px; background:#fdfcf9; transition:border-color .15s, box-shadow .15s;
+  }
+  input[type="text"]:focus, textarea:focus{outline:0; border-color:#3f6698; box-shadow:0 0 0 3px rgba(63,102,152,.14); background:#fff}
+  textarea{resize:vertical; min-height:78px}
+
+  .chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:7px}
+  .chips button{border:1px solid #ddd7c8; background:#fff; color:#4a5462; font-family:inherit; font-size:12.5px; font-weight:600; line-height:1; padding:7px 11px; border-radius:999px; cursor:pointer}
+  .chips button:active{transform:scale(.97)}
+  .chips button.on{background:#eef3fa; border-color:#9db4d3; color:var(--navy)}
+
+  /* 테마 선택 */
+  .themes{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+  .theme{
+    position:relative; padding:0; overflow:hidden; cursor:pointer; background:#fff;
+    border:2px solid #e6e1d5; border-radius:12px; text-align:center; font-family:inherit; font-size:11.5px; font-weight:600; line-height:1.25; color:#4b5563;
+  }
+  .theme .sw{display:block; height:46px}
+  .theme .nm{display:block; padding:7px 4px 8px}
+  .theme[aria-checked="true"]{border-color:var(--navy); box-shadow:0 0 0 3px rgba(8,40,84,.12); color:var(--navy)}
+  .theme[aria-checked="true"] .nm{font-weight:800}
+
+  /* 토글 */
+  .switch{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 13px; background:#fdfcf9; border:1px solid #dcd7c9; border-radius:11px; cursor:pointer; margin-bottom:12px}
+  .switch span{font-size:13px; font-weight:700; color:#3c4553}
+  .switch small{display:block; font-size:11px; font-weight:500; color:#98a0ad; margin-top:2px}
+  .switch input{appearance:none; -webkit-appearance:none; flex:0 0 auto; width:46px; height:27px; border-radius:999px; background:#d3cec1; position:relative; margin:0; cursor:pointer; transition:background .18s}
+  .switch input::after{content:""; position:absolute; top:3px; left:3px; width:21px; height:21px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:left .18s}
+  .switch input:checked{background:var(--navy)}
+  .switch input:checked::after{left:22px}
+
+  /* 버튼 */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%;
+    padding:14px 16px; border-radius:12px; border:1px solid transparent; cursor:pointer;
+    font-family:inherit; font-size:15.5px; font-weight:800; line-height:1.2; color:#fff; background:linear-gradient(180deg,#0e3366,#082854);
+    box-shadow:0 6px 16px rgba(8,40,84,.18); transition:transform .12s, box-shadow .16s;
+  }
+  .btn:active{transform:translateY(1px); box-shadow:0 3px 10px rgba(8,40,84,.2)}
+  .btn.secondary{background:#fff; color:#12294b; border-color:#cfc9ba; box-shadow:none; font-weight:700}
+  .btn.ghost{background:transparent; border-color:transparent; color:#7b8493; font-weight:600; font-size:13px; padding:10px; box-shadow:none}
+  .btn svg{flex:0 0 auto}
+
+  /* 모바일 하단 저장 바 */
+  .mobile-bar{
+    position:fixed; left:0; right:0; bottom:0; z-index:30; display:flex; gap:8px;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.95); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    border-top:1px solid #e5e0d3; box-shadow:0 -6px 20px rgba(15,26,45,.07);
+  }
+  .mobile-bar .btn{padding:13px 12px; font-size:15px}
+  .mobile-bar .btn.secondary{flex:0 0 84px; font-size:13.5px}
+  @media (min-width:980px){ .mobile-bar{display:none} }
+
+  /* 토스트 */
+  .toast{
+    position:fixed; left:50%; bottom:96px; transform:translate(-50%,12px); z-index:60;
+    max-width:min(92vw,520px); padding:12px 18px; border-radius:999px;
+    background:#0b2547; color:#fff; font-size:13.5px; font-weight:600; text-align:center;
+    opacity:0; pointer-events:none; transition:opacity .22s, transform .22s; box-shadow:0 10px 26px rgba(8,40,84,.3);
+  }
+  .toast.on{opacity:1; transform:translate(-50%,0)}
+  @media (min-width:980px){ .toast{bottom:34px} }
+
+  /* ---------- 가이드선 ---------- */
+  .guide{position:absolute; inset:0; display:none; pointer-events:none}
+  .guide.on{display:block}
+  .guide .rect{position:absolute; border:1.5px dashed rgba(255,58,120,.95); border-radius:6px; box-shadow:0 0 0 1px rgba(255,255,255,.28) inset}
+  .guide .rect span{
+    position:absolute; left:50%; top:0; transform:translate(-50%,-50%);
+    background:#ff3a78; color:#fff; font-family:inherit; font-size:9.5px; font-weight:700; line-height:1; letter-spacing:.02em;
+    padding:3px 7px; border-radius:999px; white-space:nowrap; box-shadow:0 2px 6px rgba(0,0,0,.2);
+  }
+  /* 배너: 모바일 안전 영역 1546x423 (중앙) */
+  .rect-safe{left:50%; top:50%; transform:translate(-50%,-50%); width:60.3906%; height:29.375%}
+  /* 썸네일: 재생시간 배지 영역 (우측 하단) */
+  .rect-badge{right:1.875%; bottom:3.3333%; width:14.8438%; height:8.6111%}
+  .rect-badge span{top:auto; bottom:0; transform:translate(-50%,50%)}
+
+  .foot{margin-top:18px; font-size:11.5px; color:#9aa1ae; line-height:1.6}
+  .foot b{color:#6b7280}
+  @media (max-width:979px){ .foot{margin-bottom:8px} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <span class="eyebrow"><i></i>새비젼교회</span>
+    <h1>유튜브 이미지 에디터</h1>
+    <p class="lede">문구를 고치면 미리보기가 바로 바뀝니다. 저장하면 화면 크기와 상관없이 원본 해상도(배너 2560×1440 · 썸네일 1280×720) PNG로 내려받습니다.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="이미지 종류">
+    <button type="button" role="tab" id="tab-banner" aria-controls="stage-banner" aria-selected="true">채널 배너 <small>2560×1440</small></button>
+    <button type="button" role="tab" id="tab-thumb" aria-controls="stage-thumb" aria-selected="false">설교 썸네일 <small>1280×720</small></button>
+  </nav>
+
+  <main>
+    <div class="stage-col">
+      <!-- ===== 배너 ===== -->
+      <section class="stage on" id="stage-banner" role="tabpanel" aria-labelledby="tab-banner">
+        <div class="canvas-wrap">
+          <canvas id="cv-banner" width="1280" height="720" aria-label="채널 배너 미리보기"></canvas>
+          <div class="guide on" id="gd-banner">
+            <div class="rect rect-safe"><span>모바일 안전 영역 1546×423</span></div>
+          </div>
+        </div>
+        <div class="stage-note">
+          <span class="chip"><b>PNG</b> 2560×1440</span>
+          <span>유튜브 채널 아트용 — 휴대폰에서는 가운데 1546×423 영역만 보입니다.</span>
+        </div>
+        <div class="stage-actions">
+          <button class="btn" type="button" data-dl="banner" data-type="png">PNG 다운로드 (2560×1440)</button>
+          <button class="btn secondary" type="button" data-dl="banner" data-type="jpg">JPG로 저장 (용량 작게)</button>
+        </div>
+      </section>
+
+      <!-- ===== 썸네일 ===== -->
+      <section class="stage" id="stage-thumb" role="tabpanel" aria-labelledby="tab-thumb">
+        <div class="canvas-wrap">
+          <canvas id="cv-thumb" width="640" height="360" aria-label="설교 썸네일 미리보기"></canvas>
+          <div class="guide on" id="gd-thumb">
+            <div class="rect rect-badge"><span>재생시간 배지</span></div>
+          </div>
+        </div>
+        <div class="stage-note">
+          <span class="chip"><b>PNG</b> 1280×720</span>
+          <span>유튜브 영상 썸네일용 — 오른쪽 아래는 재생시간 배지가 덮습니다.</span>
+        </div>
+        <div class="stage-actions">
+          <button class="btn" type="button" data-dl="thumb" data-type="png">PNG 다운로드 (1280×720)</button>
+          <button class="btn secondary" type="button" data-dl="thumb" data-type="jpg">JPG로 저장 (용량 작게)</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="panel-col">
+      <!-- ===== 배너 설정 ===== -->
+      <aside class="panel on" id="panel-banner">
+        <div class="panel-head"><h2>채널 배너 문구</h2><span>2560×1440</span></div>
+
+        <div class="field">
+          <label for="b-church">교회명</label>
+          <input id="b-church" type="text" maxlength="24" autocomplete="off" placeholder="새비젼교회">
+        </div>
+        <div class="field">
+          <label for="b-tagline">부제 1</label>
+          <input id="b-tagline" type="text" maxlength="40" autocomplete="off" placeholder="말씀과 은혜가 흐르는 공동체">
+        </div>
+        <div class="field">
+          <label for="b-subtag">부제 2</label>
+          <input id="b-subtag" type="text" maxlength="40" autocomplete="off" placeholder="주일예배 온라인 중계 · 오전 11시">
+          <div class="hint">예배 시간이나 채널 안내 문구를 넣어 두면 좋습니다.</div>
+        </div>
+
+        <div class="field">
+          <span class="label">배경 테마</span>
+          <div class="themes" role="radiogroup" aria-label="배너 배경 테마">
+            <button class="theme" type="button" role="radio" aria-checked="true" data-group="banner" data-theme="cream"><span class="sw"></span><span class="nm">크림 아이보리</span></button>
+            <button class="theme" type="button" role="radio" aria-checked="false" data-group="banner" data-theme="navy"><span class="sw"></span><span class="nm">네이비 골드</span></button>
+            <button class="theme" type="button" role="radio" aria-checked="false" data-group="banner" data-theme="white"><span class="sw"></span><span class="nm">웜 화이트</span></button>
+          </div>
+        </div>
+
+        <label class="switch" for="b-guide">
+          <span>모바일 안전 영역 가이드<small>1546×423 점선은 저장되지 않습니다</small></span>
+          <input id="b-guide" type="checkbox" checked>
+        </label>
+
+        <button class="btn ghost" type="button" data-reset="banner">처음 문구로 되돌리기</button>
+      </aside>
+
+      <!-- ===== 썸네일 설정 ===== -->
+      <aside class="panel" id="panel-thumb">
+        <div class="panel-head"><h2>설교 썸네일 문구</h2><span>1280×720</span></div>
+
+        <div class="field">
+          <label for="t-kicker">상단 라벨</label>
+          <input id="t-kicker" type="text" maxlength="16" autocomplete="off" placeholder="주일설교">
+          <div class="chips" id="kicker-chips">
+            <button type="button" data-kicker="주일설교">주일설교</button>
+            <button type="button" data-kicker="수요예배">수요예배</button>
+            <button type="button" data-kicker="새벽기도">새벽기도</button>
+            <button type="button" data-kicker="금요기도">금요기도</button>
+            <button type="button" data-kicker="특별집회">특별집회</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="t-title">설교 제목</label>
+          <textarea id="t-title" maxlength="80" placeholder="은혜의 빛 가운데 걸어가라"></textarea>
+          <div class="hint">엔터로 줄을 바꿀 수 있습니다. 길어지면 글자 크기가 자동으로 줄어듭니다.</div>
+        </div>
+
+        <div class="field">
+          <label for="t-passage">성경 본문</label>
+          <input id="t-passage" type="text" maxlength="40" autocomplete="off" placeholder="요한복음 8장 12절">
+        </div>
+        <div class="field">
+          <label for="t-date">날짜·예배</label>
+          <input id="t-date" type="text" maxlength="32" autocomplete="off" placeholder="2026. 12. 13 주일예배">
+        </div>
+        <div class="field">
+          <label for="t-speaker">설교자 <span class="hint" style="display:inline;margin:0">(선택)</span></label>
+          <input id="t-speaker" type="text" maxlength="20" autocomplete="off" placeholder="비워 두면 표시하지 않습니다">
+        </div>
+
+        <div class="field">
+          <span class="label">배경 테마</span>
+          <div class="themes" role="radiogroup" aria-label="썸네일 배경 테마">
+            <button class="theme" type="button" role="radio" aria-checked="true" data-group="thumb" data-theme="navy"><span class="sw"></span><span class="nm">네이비 골드</span></button>
+            <button class="theme" type="button" role="radio" aria-checked="false" data-group="thumb" data-theme="cream"><span class="sw"></span><span class="nm">크림 아이보리</span></button>
+            <button class="theme" type="button" role="radio" aria-checked="false" data-group="thumb" data-theme="emerald"><span class="sw"></span><span class="nm">에메랄드 다크</span></button>
+          </div>
+        </div>
+
+        <label class="switch" for="t-guide">
+          <span>재생시간 영역 가이드<small>오른쪽 아래 점선은 저장되지 않습니다</small></span>
+          <input id="t-guide" type="checkbox" checked>
+        </label>
+
+        <button class="btn ghost" type="button" data-reset="thumb">처음 문구로 되돌리기</button>
+      </aside>
+
+      <p class="foot">
+        배너·썸네일의 교회명은 <b>채널 배너</b>의 교회명을 함께 씁니다. 입력한 문구는 이 브라우저에 자동으로 기억됩니다.<br>
+        같은 디자인의 SVG 원본은 <b>banner_2560x1440.svg</b> · <b>thumbnail_1280x720.svg</b> (Figma·Canva·일러스트레이터에서 열기).
+      </p>
+    </div>
+  </main>
+</div>
+
+<div class="mobile-bar">
+  <button class="btn" type="button" id="m-dl">PNG 저장</button>
+  <button class="btn secondary" type="button" id="m-jpg">JPG</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =========================================================
+     0. 로고 (투명 PNG, base64 내장)
+     ========================================================= */
+  var LOGO_SRC = "__LOGO_B64__";
+  var logoImg = new Image();
+  var logoReady = false;
+  logoImg.onload = function(){ logoReady = true; renderActive(); };
+  logoImg.src = LOGO_SRC;
+
+  var tintCache = {};
+  function tintLogo(mode){
+    if(!logoReady) return null;
+    if(tintCache[mode]) return tintCache[mode];
+    var w = logoImg.naturalWidth, h = logoImg.naturalHeight;
+    var cv = document.createElement("canvas");
+    cv.width = w; cv.height = h;
+    var c = cv.getContext("2d");
+    c.drawImage(logoImg, 0, 0);
+    if(mode !== "navy"){
+      var target = mode === "white" ? [255,255,255] : [235,205,150];
+      var data = c.getImageData(0,0,w,h), p = data.data;
+      for(var i = 0; i < p.length; i += 4){
+        if(p[i+3] > 8 && p[i+2] > p[i] + 12 && p[i+2] > 60){
+          p[i] = target[0]; p[i+1] = target[1]; p[i+2] = target[2];
+        }
+      }
+      c.putImageData(data, 0, 0);
+    }
+    tintCache[mode] = cv;
+    return cv;
+  }
+
+  /* =========================================================
+     1. 색 · 테마
+     ========================================================= */
+  function rgba(hex, a){
+    var h = hex.replace("#","");
+    if(h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    var n = parseInt(h, 16);
+    return "rgba(" + ((n>>16)&255) + "," + ((n>>8)&255) + "," + (n&255) + "," + a + ")";
+  }
+
+  var THEMES = {
+    banner: {
+      cream: {
+        label: "크림 아이보리",
+        bg: [[0,"#FEFDF9"],[0.40,"#FBF5EA"],[1,"#EFE1C9"]],
+        glows: [{x:.5,y:.5,r:.46,c:"#FFFDF8",a:.55},{x:.5,y:.5,r:.242,c:"#F7DFB4",a:.30}],
+        beams: [{x1:1.078,y1:-.208,x2:.648,y2:1.139,w:.264,c:"#F0B870",a:.063},
+                {x1:1.039,y1:-.139,x2:.797,y2:1.181,w:.125,c:"#FFFFFF",a:.157}],
+        vignette: {c:"#E6D3B4", a:.18},
+        ink:"#0A2A56", sub:"#34486A", accent:"#C69C56", accentText:"#A67E3E",
+        logo:"navy", sw:"#FBF5EA"
+      },
+      navy: {
+        label: "네이비 골드",
+        bg: [[0,"#0B1F3D"],[0.5,"#0D2649"],[1,"#061226"]],
+        glows: [{x:.5,y:.52,r:.5,c:"#16345E",a:.55},{x:.85,y:.1,r:.3,c:"#F0B870",a:.26},{x:.14,y:.92,r:.44,c:"#06132A",a:.5}],
+        beams: [{x1:1.10,y1:-.18,x2:.55,y2:1.15,w:.14,c:"#F0B870",a:.11},
+                {x1:1.12,y1:-.06,x2:.72,y2:1.10,w:.06,c:"#FFFFFF",a:.09}],
+        vignette: {c:"#03101F", a:.5},
+        ink:"#FBF6EC", sub:"#C6D3E6", accent:"#F0B870", accentText:"#E7C892",
+        logo:"white", sw:"#0B2044"
+      },
+      white: {
+        label: "웜 화이트",
+        bg: [[0,"#FFFFFF"],[0.55,"#FCFAF6"],[1,"#F2EEE6"]],
+        glows: [{x:.5,y:.46,r:.44,c:"#FFFFFF",a:.8},{x:.52,y:.5,r:.2,c:"#FCEFD8",a:.35}],
+        beams: [{x1:1.05,y1:-.15,x2:.72,y2:1.12,w:.16,c:"#FFFFFF",a:.35}],
+        vignette: {c:"#E9E3D6", a:.12},
+        ink:"#0B2447", sub:"#495463", accent:"#B98F4E", accentText:"#96713B",
+        logo:"navy", sw:"#FCFAF6"
+      }
+    },
+    thumb: {
+      navy: {
+        label: "네이비 골드",
+        bg: [[0,"#0A1B33"],[0.55,"#0B2044"],[1,"#061428"]],
+        glows: [{x:.85,y:.17,r:.56,c:"#1D3E6E",a:.85},{x:.88,y:.08,r:.33,c:"#F0B870",a:.55},{x:.11,y:.92,r:.48,c:"#0A2A55",a:.5}],
+        beams: [{x1:.92,y1:-.22,x2:.48,y2:1.06,w:.21,c:"#F0B870",a:.13},
+                {x1:.98,y1:-.08,x2:.59,y2:1.0,w:.10,c:"#FFFFFF",a:.10},
+                {x1:.90,y1:.06,x2:.70,y2:.97,w:.42,c:"#5C86C4",a:.086}],
+        vignette: {c:"#03101F", a:.45},
+        ink:"#FBF6EC", sub:"#B0C0DA", accent:"#F0B870", accentText:"#E9C793",
+        border:"#C69C56", borderA:.35, ghost:"white", ghostA:.13, logo:"white", sw:"#0B2044"
+      },
+      cream: {
+        label: "크림 아이보리",
+        bg: [[0,"#FEFDF9"],[0.5,"#FBF4E8"],[1,"#EFE0C7"]],
+        glows: [{x:.5,y:.45,r:.5,c:"#FFFDF8",a:.6},{x:.86,y:.12,r:.3,c:"#F7DFB4",a:.35}],
+        beams: [{x1:.95,y1:-.2,x2:.55,y2:1.1,w:.2,c:"#FFFFFF",a:.3},
+                {x1:1.02,y1:-.05,x2:.62,y2:1.0,w:.1,c:"#F0B870",a:.05}],
+        vignette: {c:"#E4D2B5", a:.18},
+        ink:"#0A2A56", sub:"#4A5A72", accent:"#C69C56", accentText:"#A67E3E",
+        border:"#C69C56", borderA:.45, ghost:"navy", ghostA:.09, logo:"navy", sw:"#FBF4E8"
+      },
+      emerald: {
+        label: "에메랄드 다크",
+        bg: [[0,"#062720"],[0.55,"#0A3A2E"],[1,"#041A15"]],
+        glows: [{x:.85,y:.16,r:.55,c:"#1C6B52",a:.8},{x:.88,y:.07,r:.3,c:"#E8C892",a:.35},{x:.1,y:.92,r:.5,c:"#062A22",a:.6}],
+        beams: [{x1:.95,y1:-.2,x2:.5,y2:1.06,w:.2,c:"#E8C892",a:.12},
+                {x1:1.0,y1:-.06,x2:.6,y2:1.0,w:.1,c:"#FFFFFF",a:.08}],
+        vignette: {c:"#02110D", a:.5},
+        ink:"#F6F3E9", sub:"#AFC7B9", accent:"#DDB878", accentText:"#E8C892",
+        border:"#DDB878", borderA:.3, ghost:"white", ghostA:.10, logo:"white", sw:"#0A3A2E"
+      }
+    }
+  };
+
+  /* =========================================================
+     2. 상태
+     ========================================================= */
+  var DEFAULTS = {
+    banner: { church:"새비젼교회", tagline:"말씀과 은혜가 흐르는 공동체", subtag:"주일예배 온라인 중계 · 오전 11시", theme:"cream", guide:true },
+    thumb:  { kicker:"주일설교", title:"은혜의 빛 가운데 걸어가라", passage:"요한복음 8장 12절", date:"2026. 12. 13 주일예배", speaker:"", theme:"navy", guide:true }
+  };
+  var STORE_KEY = "saebijeon-yt-editor-v1";
+  var state = JSON.parse(JSON.stringify(DEFAULTS));
+
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      if(!raw) return;
+      var saved = JSON.parse(raw);
+      ["banner","thumb"].forEach(function(k){
+        if(!saved || !saved[k]) return;
+        for(var f in DEFAULTS[k]){
+          if(saved[k][f] !== undefined && saved[k][f] !== null) state[k][f] = saved[k][f];
+        }
+      });
+    }catch(e){ /* file:// 등 저장소를 못 쓰는 환경은 무시 */ }
+  }
+  function saveState(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  /* =========================================================
+     3. 글자 그리기 (자간 지원)
+     ========================================================= */
+  var FONT = '"Noto Sans KR","Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+  var widthCache = {};
+
+  function fontString(size, weight){ return weight + " " + size + "px " + FONT; }
+
+  function charWidth(ctx, ch, size, weight){
+    var key = weight + "|" + Math.round(size * 100) / 100;
+    var map = widthCache[key];
+    if(!map){ map = {}; widthCache[key] = map; }
+    var w = map[ch];
+    if(w === undefined){
+      ctx.font = fontString(size, weight);
+      w = ctx.measureText(ch).width;
+      map[ch] = w;
+    }
+    return w;
+  }
+
+  function textWidth(ctx, text, size, weight, tracking){
+    if(!text) return 0;
+    var w = 0;
+    for(var i = 0; i < text.length; i++) w += charWidth(ctx, text[i], size, weight) + tracking;
+    return w - tracking;
+  }
+
+  function drawTracked(ctx, text, x, baseline, size, weight, color, tracking){
+    ctx.font = fontString(size, weight);
+    ctx.fillStyle = color;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    var cx = x;
+    for(var i = 0; i < text.length; i++){
+      var ch = text[i];
+      if(ch !== " ") ctx.fillText(ch, cx, baseline);
+      cx += charWidth(ctx, ch, size, weight) + tracking;
+    }
+  }
+
+  function wrapText(ctx, text, maxW, size, weight, tracking){
+    var paras = String(text).split("\n"), out = [];
+    for(var p = 0; p < paras.length; p++){
+      var words = paras[p].split(/\s+/).filter(function(w){ return w.length; });
+      if(!words.length){ out.push(""); continue; }
+      var line = "";
+      for(var i = 0; i < words.length; i++){
+        var w = words[i];
+        var cand = line ? line + " " + w : w;
+        if(textWidth(ctx, cand, size, weight, tracking) <= maxW){ line = cand; continue; }
+        if(line){ out.push(line); line = ""; }
+        if(textWidth(ctx, w, size, weight, tracking) > maxW){
+          var chunk = "";
+          for(var ci = 0; ci < w.length; ci++){
+            if(chunk && textWidth(ctx, chunk + w[ci], size, weight, tracking) > maxW){ out.push(chunk); chunk = w[ci]; }
+            else chunk += w[ci];
+          }
+          line = chunk;
+        } else {
+          line = w;
+        }
+      }
+      if(line || paras[p] === "") out.push(line);
+    }
+    return out.length ? out : [""];
+  }
+
+  /* 한 덩어리(여러 줄) 텍스트의 잉크 크기와 기준선 정보 */
+  function textBlock(ctx, text, maxW, size, weight, tracking, lineFactor){
+    var lines = wrapText(ctx, text, maxW, size, weight, tracking);
+    return blockFromLines(ctx, lines, size, weight, tracking, lineFactor);
+  }
+  function blockFromLines(ctx, lines, size, weight, tracking, lineFactor){
+    ctx.font = fontString(size, weight);
+    var asc = 0, desc = 0, w = 0, infos = [];
+    for(var i = 0; i < lines.length; i++){
+      var m = ctx.measureText(lines[i] || "가");
+      var a = m.actualBoundingBoxAscent, d = m.actualBoundingBoxDescent;
+      if(!isFinite(a) || a <= 0) a = size * 0.8;
+      if(!isFinite(d) || d <= 0) d = size * 0.2;
+      asc = Math.max(asc, a); desc = Math.max(desc, d);
+      w = Math.max(w, textWidth(ctx, lines[i], size, weight, tracking));
+    }
+    var step = Math.round(size * (lineFactor || 1.18));
+    return { lines: lines, size: size, weight: weight, tracking: tracking, asc: asc, desc: desc, step: step,
+             h: (lines.length - 1) * step + asc + desc, w: w };
+  }
+  function drawBlock(ctx, b, x, topY, color){
+    for(var i = 0; i < b.lines.length; i++){
+      drawTracked(ctx, b.lines[i], x, topY + i * b.step + b.asc, b.size, b.weight, color, b.tracking);
+    }
+  }
+
+  /* =========================================================
+     4. 배경 그리기
+     ========================================================= */
+  var GLOW_STOPS = [[0,1],[0.153,0.82],[0.255,0.585],[0.357,0.34],[0.434,0.20],[0.51,0.11],[0.612,0.045],[0.714,0.013]];
+
+  function drawGlow(ctx, x, y, r, color, a){
+    var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    for(var i = 0; i < GLOW_STOPS.length; i++) g.addColorStop(GLOW_STOPS[i][0], rgba(color, a * GLOW_STOPS[i][1]));
+    ctx.fillStyle = g;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+
+  function drawVignette(ctx, W, H, v){
+    if(!v || !v.a) return;
+    ctx.save();
+    ctx.translate(W/2, H/2);
+    ctx.scale(W/2, H/2);
+    var g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1.45);
+    var ds = [0, .55, .7, .85, 1, 1.15, 1.3, 1.45];
+    for(var i = 0; i < ds.length; i++){
+      var d = ds[i];
+      var f = d <= .55 ? 0 : Math.pow(Math.min((d - .55) / 1.1, 1), 1.6);
+      g.addColorStop(d / 1.45, rgba(v.c, v.a * f));
+    }
+    ctx.fillStyle = g;
+    ctx.fillRect(-1, -1, 2, 2);
+    ctx.restore();
+  }
+
+  var noisePattern = null;
+  function getNoise(ctx){
+    if(noisePattern) return noisePattern;
+    var n = document.createElement("canvas");
+    n.width = 256; n.height = 256;
+    var nc = n.getContext("2d");
+    var img = nc.createImageData(256, 256);
+    var d = img.data;
+    for(var i = 0; i < d.length; i += 4){
+      var v = 128 + ((Math.random() * 60) - 30) | 0;
+      d[i] = v; d[i+1] = v; d[i+2] = v; d[i+3] = 255;
+    }
+    nc.putImageData(img, 0, 0);
+    noisePattern = ctx.createPattern(n, "repeat");
+    return noisePattern;
+  }
+
+  function drawBeams(ctx, W, H, beams){
+    if(!beams || !beams.length) return;
+    var sc = 0.25;
+    var off = document.createElement("canvas");
+    off.width = Math.max(4, Math.round(W * sc));
+    off.height = Math.max(4, Math.round(H * sc));
+    var o = off.getContext("2d");
+    o.scale(sc, sc);
+    var canBlur = typeof o.filter === "string";
+    if(canBlur) o.filter = "blur(" + (110 * sc) + "px)";
+    for(var i = 0; i < beams.length; i++){
+      var b = beams[i];
+      var x1 = b.x1*W, y1 = b.y1*H, x2 = b.x2*W, y2 = b.y2*H, bw = b.w*H;
+      var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx*dx + dy*dy) || 1;
+      var nx = -dy / len * bw / 2, ny = dx / len * bw / 2;
+      var g = o.createLinearGradient(x1, y1, x2, y2);
+      g.addColorStop(0, rgba(b.c, 0));
+      g.addColorStop(0.18, rgba(b.c, b.a));
+      g.addColorStop(0.7, rgba(b.c, b.a * 0.75));
+      g.addColorStop(1, rgba(b.c, 0));
+      o.fillStyle = g;
+      o.beginPath();
+      o.moveTo(x1 + nx, y1 + ny);
+      o.lineTo(x1 - nx, y1 - ny);
+      o.lineTo(x2 - nx, y2 - ny);
+      o.lineTo(x2 + nx, y2 + ny);
+      o.closePath();
+      o.fill();
+    }
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    if(ctx.imageSmoothingQuality) ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(off, 0, 0, W, H);
+    ctx.restore();
+  }
+
+  function paintBackground(ctx, W, H, th){
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    for(var i = 0; i < th.bg.length; i++) g.addColorStop(th.bg[i][0], th.bg[i][1]);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    drawBeams(ctx, W, H, th.beams);
+
+    for(var j = 0; j < th.glows.length; j++){
+      var gl = th.glows[j];
+      drawGlow(ctx, gl.x * W, gl.y * H, gl.r * W * 1.4, gl.c, gl.a);
+    }
+    drawVignette(ctx, W, H, th.vignette);
+
+    // 아주 옅은 종이 질감 (밴딩 완화)
+    ctx.save();
+    ctx.globalAlpha = 0.032;
+    ctx.globalCompositeOperation = "overlay";
+    ctx.fillStyle = getNoise(ctx);
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+
+  /* =========================================================
+     5. 채널 배너 2560×1440
+     ========================================================= */
+  var LOGO_AR = 502 / 640;   // 로고 심볼 가로/세로 비율
+  var SAFE_W = 1546, SAFE_H = 423;
+
+  function layoutBanner(ctx, txt, k){
+    var titleSize = 132 * k, tagSize = 46 * k, subSize = 33 * k;
+    var symH = 336 * k, gap = 76 * k, ruleW = 118 * k, hairW = Math.max(2 * k, 1.4);
+    var maxTextW = 1120 * k;
+
+    var title = textBlock(ctx, txt.church, maxTextW, titleSize, 700, 10 * k, 1.16);
+    var tag = txt.tagline ? textBlock(ctx, txt.tagline, maxTextW, tagSize, 500, 2 * k, 1.2) : null;
+    var sub = txt.subtag ? textBlock(ctx, txt.subtag, maxTextW, subSize, 400, 7 * k, 1.24) : null;
+
+    var gapTitleRule = 32 * k, ruleH = Math.max(4 * k, 2), gapRule = 26 * k, gapTagSub = 18 * k;
+    var blockW = Math.max(title.w, ruleW, tag ? tag.w : 0, sub ? sub.w : 0);
+    var blockH = title.h + gapTitleRule + ruleH;
+    if(tag) blockH += gapRule + tag.h;
+    if(sub) blockH += (tag ? gapTagSub : gapRule) + sub.h;
+
+    var symW = symH * LOGO_AR;
+    var groupW = symW + gap + hairW + gap + blockW;
+    var groupH = Math.max(symH, blockH);
+
+    return { k:k, title:title, tag:tag, sub:sub, titleSize:titleSize, tagSize:tagSize, subSize:subSize,
+             symH:symH, symW:symW, gap:gap, ruleW:ruleW, hairW:hairW, ruleH:ruleH,
+             gapTitleRule:gapTitleRule, gapRule:gapRule, gapTagSub:gapTagSub,
+             blockW:blockW, blockH:blockH, groupW:groupW, groupH:groupH };
+  }
+
+  function drawBanner(ctx, s){
+    var W = 2560, H = 1440, cx = W/2, cy = H/2;
+    var th = THEMES.banner[s.theme] || THEMES.banner.cream;
+    paintBackground(ctx, W, H, th);
+
+    var txt = {
+      church: (s.church || "").trim() || "교회명",
+      tagline: (s.tagline || "").trim(),
+      subtag: (s.subtag || "").trim()
+    };
+
+    var L = null;
+    for(var k = 1; k >= 0.42; k -= 0.03){
+      L = layoutBanner(ctx, txt, k);
+      if(L.groupW <= 1436 && L.blockH <= 372) break;
+    }
+
+    var symW = L.symW, symH = L.symH;
+    var x = cx - L.groupW / 2;
+
+    if(logoReady){
+      ctx.drawImage(tintLogo(th.logo), x, cy - symH / 2, symW, symH);
+    }
+    x += symW + L.gap;
+
+    // 세로 금선
+    var hairH = Math.min(L.blockH * 0.92, L.symH * 1.05);
+    var hg = ctx.createLinearGradient(0, cy - hairH / 2, 0, cy + hairH / 2);
+    var ts = [0, .1, .3, .5, .7, .9, 1], fs = [0, .55, .85, 1, .85, .55, 0];
+    for(var i = 0; i < ts.length; i++) hg.addColorStop(ts[i], rgba(th.accent, fs[i] * 0.9));
+    ctx.fillStyle = hg;
+    ctx.fillRect(x, cy - hairH / 2, L.hairW, hairH);
+    x += L.hairW + L.gap;
+
+    // 텍스트 블록 (세로 가운데)
+    var y = cy - L.blockH / 2;
+    drawBlock(ctx, L.title, x, y, th.ink);
+    y += L.title.h + L.gapTitleRule;
+
+    ctx.fillStyle = rgba(th.accent, 0.95);
+    ctx.fillRect(x, y, L.ruleW, L.ruleH);
+    y += L.ruleH + L.gapRule;
+
+    if(L.tag){
+      drawBlock(ctx, L.tag, x, y, th.sub);
+      y += L.tag.h;
+      if(L.sub) y += L.gapTagSub;
+    }
+    if(L.sub) drawBlock(ctx, L.sub, x, y, th.accentText);
+  }
+
+  /* =========================================================
+     6. 설교 썸네일 1280×720
+     ========================================================= */
+  function layoutThumb(ctx, txt, k){
+    var sizes = { kicker: 30, title: 92, passage: 40, date: 28, head: 30 };
+    var kicker = textBlock(ctx, txt.kicker, 720, sizes.kicker * k, 500, 12 * k, 1.2);
+    var passage = txt.passage ? textBlock(ctx, txt.passage, 900 * k, sizes.passage * k, 500, 2 * k, 1.2) : null;
+    var head = textBlock(ctx, txt.church, 520 * k, sizes.head * k, 500, 5 * k, 1.2);
+
+    var dateText = txt.date + (txt.speaker ? "  ·  " + txt.speaker : "");
+    var date = dateText.trim() ? textBlock(ctx, dateText, 900 * k, sizes.date * k, 400, 2 * k, 1.2) : null;
+
+    return { k:k, kicker:kicker, passage:passage, head:head, date:date,
+             kickerSize:sizes.kicker * k, titleBase:sizes.title * k };
+  }
+
+  function drawThumb(ctx, s){
+    var W = 1280, H = 720;
+    var th = THEMES.thumb[s.theme] || THEMES.thumb.navy;
+    paintBackground(ctx, W, H, th);
+
+    var church = ((state.banner.church || "").trim()) || "교회명";
+    var txt = {
+      church: church,
+      kicker: (s.kicker || "").trim(),
+      title: (s.title || "").replace(/\s+$/,"") || "설교 제목",
+      passage: (s.passage || "").trim(),
+      date: (s.date || "").trim(),
+      speaker: (s.speaker || "").trim()
+    };
+
+    // 1) 오른쪽에 옅은 로고 워터마크
+    if(logoReady){
+      var ghostH = 470, ghostW = ghostH * LOGO_AR;
+      ctx.save();
+      ctx.globalAlpha = th.ghostA;
+      ctx.drawImage(tintLogo(th.ghost), 1006 - ghostW/2, 330 - ghostH/2, ghostW, ghostH);
+      ctx.restore();
+    }
+
+    // 2) 금색 얇은 테두리
+    ctx.strokeStyle = rgba(th.border, th.borderA);
+    ctx.lineWidth = 2;
+    ctx.strokeRect(36, 36, W - 72, H - 72);
+
+    var L = layoutThumb(ctx, txt, 1);
+    var x0 = 72;
+
+    // 3) 상단 로고 + 교회명
+    var smallH = 64, smallW = smallH * LOGO_AR;
+    if(logoReady) ctx.drawImage(tintLogo(th.logo), x0, 56, smallW, smallH);
+    var hy = 56 + (smallH - (L.head.asc + L.head.desc)) / 2 + L.head.asc;
+    drawBlock(ctx, L.head, x0 + smallW + 16, hy - L.head.asc, th.ink);
+
+    // 4) 라벨
+    var y = 208;
+    if(txt.kicker){
+      var kMid = y + L.kicker.h / 2;
+      ctx.fillStyle = rgba(th.accent, 0.9);
+      ctx.fillRect(x0, kMid - 1.25, 46, 2.5);
+      drawBlock(ctx, L.kicker, x0 + 66, y, th.accentText);
+      y = y + L.kicker.h + 38;
+    } else {
+      y = 236;
+    }
+    var titleTop = Math.max(y, 246);
+    var titleMaxW = 820;
+
+    // 5) 날짜 줄 위치 (아래 기준)
+    var dateBottom = H - 72;
+    var dateTop = txt.date || txt.speaker ? dateBottom - (L.date ? L.date.h : 0) : dateBottom;
+
+    // 6) 제목 크기 자동 맞춤
+    var passageSize = 40, ruleH = 3, gapRule = 24, gapTitleRule = 30;
+    var best = null, sizes = [92, 86, 80, 74, 68, 62, 56];
+    for(var i = 0; i < sizes.length; i++){
+      var tsz = sizes[i];
+      var blk = textBlock(ctx, txt.title, titleMaxW, tsz, 700, -2, 1.16);
+      var passBlock = txt.passage ? textBlock(ctx, txt.passage, 900, passageSize, 500, 2, 1.2) : null;
+      var bottom = titleTop + blk.h + gapTitleRule + ruleH + (passBlock ? gapRule + passBlock.h : 0);
+      var limit = dateTop - 26;
+      if(bottom <= limit && blk.lines.length <= 3){ best = {blk:blk, pass:passBlock, size:tsz, bottom:bottom}; break; }
+      best = {blk:blk, pass:passBlock, size:tsz, bottom:bottom};
+    }
+
+    // 7) 제목 · 본문
+    var ty = titleTop;
+    drawBlock(ctx, best.blk, x0, ty, th.ink);
+    ty += best.blk.h + gapTitleRule;
+
+    ctx.fillStyle = rgba(th.accent, 0.95);
+    ctx.fillRect(x0, ty, 92, ruleH);
+    ty += ruleH + gapRule;
+
+    if(best.pass){
+      drawBlock(ctx, best.pass, x0, ty, th.accentText);
+    }
+
+    // 8) 날짜 · 설교자 (좌측 하단)
+    if(L.date){
+      drawBlock(ctx, L.date, x0, dateBottom - L.date.h, th.sub);
+    }
+  }
+
+  /* =========================================================
+     7. 화면 연결
+     ========================================================= */
+  var canvasEls = { banner: document.getElementById("cv-banner"), thumb: document.getElementById("cv-thumb") };
+  var stages = { banner: document.getElementById("stage-banner"), thumb: document.getElementById("stage-thumb") };
+  var panels = { banner: document.getElementById("panel-banner"), thumb: document.getElementById("panel-thumb") };
+  var guides = { banner: document.getElementById("gd-banner"), thumb: document.getElementById("gd-thumb") };
+  var tabBtns = { banner: document.getElementById("tab-banner"), thumb: document.getElementById("tab-thumb") };
+  var activeTab = "banner";
+  var previewScale = 0.6;
+
+  function pickScale(){
+    var w = window.innerWidth || 390;
+    if(w < 620) return 0.4;
+    if(w < 1100) return 0.5;
+    return 0.6;
+  }
+
+  function sizeCanvas(tab){
+    var dims = tab === "banner" ? [2560, 1440] : [1280, 720];
+    var c = canvasEls[tab];
+    var w = Math.round(dims[0] * previewScale), h = Math.round(dims[1] * previewScale);
+    if(c.width !== w || c.height !== h){ c.width = w; c.height = h; }
+  }
+
+  function renderActive(){
+    var c = canvasEls[activeTab];
+    var W = activeTab === "banner" ? 2560 : 1280;
+    sizeCanvas(activeTab);
+    var ctx = c.getContext("2d");
+    var k = c.width / W;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    if(activeTab === "banner") drawBanner(ctx, state.banner);
+    else drawThumb(ctx, state.thumb);
+  }
+
+  var renderTimer = null;
+  function scheduleRender(){
+    if(renderTimer) clearTimeout(renderTimer);
+    renderTimer = setTimeout(function(){ renderTimer = null; renderActive(); }, 55);
+  }
+
+  function setTab(tab){
+    activeTab = tab;
+    ["banner","thumb"].forEach(function(k){
+      tabBtns[k].setAttribute("aria-selected", k === tab ? "true" : "false");
+      stages[k].classList.toggle("on", k === tab);
+      panels[k].classList.toggle("on", k === tab);
+    });
+    updateMobileBar();
+    renderActive();
+  }
+
+  /* ---------- 테마 스와치 ---------- */
+  function paintSwatches(){
+    var btns = document.querySelectorAll(".theme");
+    for(var i = 0; i < btns.length; i++){
+      var b = btns[i], group = b.getAttribute("data-group"), key = b.getAttribute("data-theme");
+      var th = THEMES[group] && THEMES[group][key];
+      if(!th) continue;
+      var sw = b.querySelector(".sw");
+      var stops = th.bg.map(function(p){ return p[1] + " " + Math.round(p[0] * 100) + "%"; }).join(",");
+      sw.style.background = "linear-gradient(170deg," + stops + ")";
+      sw.style.boxShadow = "inset 0 -1px 0 rgba(0,0,0,.08)";
+    }
+  }
+  function syncThemeButtons(){
+    var btns = document.querySelectorAll(".theme");
+    for(var i = 0; i < btns.length; i++){
+      var b = btns[i], group = b.getAttribute("data-group"), key = b.getAttribute("data-theme");
+      b.setAttribute("aria-checked", state[group].theme === key ? "true" : "false");
+    }
+  }
+
+  /* ---------- 입력 연결 ---------- */
+  function bindText(id, group, field){
+    var el = document.getElementById(id);
+    if(!el) return;
+    el.value = state[group][field] == null ? "" : state[group][field];
+    el.addEventListener("input", function(){
+      state[group][field] = el.value;
+      saveState();
+      scheduleRender();
+    });
+  }
+
+  bindText("b-church", "banner", "church");
+  bindText("b-tagline", "banner", "tagline");
+  bindText("b-subtag", "banner", "subtag");
+  bindText("t-kicker", "thumb", "kicker");
+  bindText("t-title", "thumb", "title");
+  bindText("t-passage", "thumb", "passage");
+  bindText("t-date", "thumb", "date");
+  bindText("t-speaker", "thumb", "speaker");
+
+  document.getElementById("b-guide").checked = !!state.banner.guide;
+  document.getElementById("t-guide").checked = !!state.thumb.guide;
+  guides.banner.classList.toggle("on", !!state.banner.guide);
+  guides.thumb.classList.toggle("on", !!state.thumb.guide);
+
+  document.getElementById("b-guide").addEventListener("change", function(e){
+    state.banner.guide = e.target.checked;
+    guides.banner.classList.toggle("on", e.target.checked);
+    saveState();
+  });
+  document.getElementById("t-guide").addEventListener("change", function(e){
+    state.thumb.guide = e.target.checked;
+    guides.thumb.classList.toggle("on", e.target.checked);
+    saveState();
+  });
+
+  tabBtns.banner.addEventListener("click", function(){ setTab("banner"); });
+  tabBtns.thumb.addEventListener("click", function(){ setTab("thumb"); });
+
+  document.querySelectorAll(".theme").forEach(function(b){
+    b.addEventListener("click", function(){
+      var group = b.getAttribute("data-group");
+      state[group].theme = b.getAttribute("data-theme");
+      syncThemeButtons();
+      saveState();
+      renderActive();
+    });
+  });
+
+  var chipBox = document.getElementById("kicker-chips");
+  chipBox.addEventListener("click", function(e){
+    var b = e.target.closest("button[data-kicker]");
+    if(!b) return;
+    state.thumb.kicker = b.getAttribute("data-kicker");
+    document.getElementById("t-kicker").value = state.thumb.kicker;
+    syncKickerChips();
+    saveState();
+    renderActive();
+  });
+  function syncKickerChips(){
+    var chips = chipBox.querySelectorAll("button[data-kicker]");
+    for(var i = 0; i < chips.length; i++){
+      chips[i].classList.toggle("on", chips[i].getAttribute("data-kicker") === state.thumb.kicker);
+    }
+  }
+  syncKickerChips();
+
+  document.querySelectorAll("[data-reset]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var group = b.getAttribute("data-reset");
+      state[group] = JSON.parse(JSON.stringify(DEFAULTS[group]));
+      if(group === "banner"){
+        document.getElementById("b-church").value = state.banner.church;
+        document.getElementById("b-tagline").value = state.banner.tagline;
+        document.getElementById("b-subtag").value = state.banner.subtag;
+        document.getElementById("b-guide").checked = state.banner.guide;
+        guides.banner.classList.toggle("on", !!(state.banner.guide));
+      } else {
+        document.getElementById("t-kicker").value = state.thumb.kicker;
+        document.getElementById("t-title").value = state.thumb.title;
+        document.getElementById("t-passage").value = state.thumb.passage;
+        document.getElementById("t-date").value = state.thumb.date;
+        document.getElementById("t-speaker").value = state.thumb.speaker;
+        document.getElementById("t-guide").checked = state.thumb.guide;
+        guides.thumb.classList.toggle("on", !!(state.thumb.guide));
+        syncKickerChips();
+      }
+      syncThemeButtons();
+      saveState();
+      renderActive();
+      toast("처음 문구로 되돌렸습니다.");
+    });
+  });
+
+  /* ---------- 저장 ---------- */
+  var toastEl = document.getElementById("toast"), toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("on");
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("on"); }, 3200);
+  }
+
+  function fileName(tab, type){
+    var ext = type === "jpg" ? "jpg" : "png";
+    if(tab === "banner") return "새비젼교회_유튜브_배너_2560x1440." + ext;
+    var m = (state.thumb.date || "").match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+    var stamp = m ? (m[1] + "-" + ("0"+m[2]).slice(-2) + "-" + ("0"+m[3]).slice(-2)) : "";
+    return "새비젼교회_설교_썸네일" + (stamp ? "_" + stamp : "") + "_1280x720." + ext;
+  }
+
+  function exportImage(tab, type){
+    var dims = tab === "banner" ? [2560, 1440] : [1280, 720];
+    var cv = document.createElement("canvas");
+    cv.width = dims[0]; cv.height = dims[1];
+    var ctx = cv.getContext("2d");
+    if(tab === "banner") drawBanner(ctx, state.banner);
+    else drawThumb(ctx, state.thumb);
+
+    var mime = type === "jpg" ? "image/jpeg" : "image/png";
+    var done = function(blob){
+      if(!blob){ toast("이미지를 만들지 못했습니다. 잠시 후 다시 시도해 주세요."); return; }
+      var name = fileName(tab, type);
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 8000);
+      var mb = (blob.size / 1048576).toFixed(2);
+      var note = (tab === "thumb" && type === "png" && blob.size > 2097152)
+        ? " — 2MB를 넘으면 JPG로 저장해 주세요." : "";
+      toast("저장했습니다 · " + name + " (" + mb + "MB)" + note);
+    };
+    if(cv.toBlob) cv.toBlob(done, mime, type === "jpg" ? 0.92 : undefined);
+    else{
+      var data = cv.toDataURL(mime, type === "jpg" ? 0.92 : undefined);
+      var a = document.createElement("a"); a.href = data; a.download = fileName(tab, type); a.click();
+      toast("저장했습니다 · " + fileName(tab, type));
+    }
+  }
+
+  document.querySelectorAll("[data-dl]").forEach(function(b){
+    b.addEventListener("click", function(){ exportImage(b.getAttribute("data-dl"), b.getAttribute("data-type")); });
+  });
+
+  var mDl = document.getElementById("m-dl"), mJpg = document.getElementById("m-jpg");
+  function updateMobileBar(){
+    mDl.textContent = activeTab === "banner" ? "PNG 저장 (2560×1440)" : "PNG 저장 (1280×720)";
+  }
+  mDl.addEventListener("click", function(){ exportImage(activeTab, "png"); });
+  mJpg.addEventListener("click", function(){ exportImage(activeTab, "jpg"); });
+
+  /* ---------- 크기 변경 ---------- */
+  var resizeTimer = null;
+  window.addEventListener("resize", function(){
+    if(resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){
+      var s = pickScale();
+      if(s !== previewScale){ previewScale = s; renderActive(); }
+    }, 160);
+  });
+
+  /* ---------- 시작 ---------- */
+  loadState();
+  document.getElementById("b-church").value = state.banner.church;
+  document.getElementById("b-tagline").value = state.banner.tagline;
+  document.getElementById("b-subtag").value = state.banner.subtag;
+  document.getElementById("t-kicker").value = state.thumb.kicker;
+  document.getElementById("t-title").value = state.thumb.title;
+  document.getElementById("t-passage").value = state.thumb.passage;
+  document.getElementById("t-date").value = state.thumb.date;
+  document.getElementById("t-speaker").value = state.thumb.speaker;
+  document.getElementById("b-guide").checked = !!state.banner.guide;
+  document.getElementById("t-guide").checked = !!state.thumb.guide;
+  guides.banner.classList.toggle("on", !!state.banner.guide);
+  guides.thumb.classList.toggle("on", !!state.thumb.guide);
+
+  previewScale = pickScale();
+  paintSwatches();
+  syncThemeButtons();
+  syncKickerChips();
+  updateMobileBar();
+  sizeCanvas("banner");
+  sizeCanvas("thumb");
+  renderActive();
+
+  // 검증용 (자동 테스트에서 사용)
+  window.__editor = {
+    state: state,
+    render: renderActive,
+    setTab: setTab,
+    exportSize: function(tab){
+      var dims = tab === "banner" ? [2560,1440] : [1280,720];
+      var cv = document.createElement("canvas");
+      cv.width = dims[0]; cv.height = dims[1];
+      var ctx = cv.getContext("2d");
+      if(tab === "banner") drawBanner(ctx, state.banner); else drawThumb(ctx, state.thumb);
+      return { width: cv.width, height: cv.height, data: cv.toDataURL("image/png").length };
+    }
+  };
+})();
+</script>
+</body>
+</html>
